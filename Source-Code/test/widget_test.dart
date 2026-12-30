@@ -16,6 +16,8 @@ Future<void> _openShell(WidgetTester tester) async {
   await tester.pumpWidget(const ClausewiseApp());
   await tester.pump(const Duration(seconds: 2));
   await tester.pumpAndSettle();
+  await tester.tap(find.byKey(const ValueKey('onboarding-skip-button')));
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -24,7 +26,7 @@ void main() {
     LocalStorageService.resetInstanceForTesting();
   });
 
-  testWidgets('Clausewise shows splash then 4-tab navigation shell', (
+  testWidgets('Clausewise shows splash, 3-screen onboarding, then app shell', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const ClausewiseApp());
@@ -33,6 +35,35 @@ void main() {
     expect(find.text(AppBrand.tagline), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('onboarding-page-0')), findsOneWidget);
+    expect(find.text('Read before you sign'), findsOneWidget);
+    expect(
+      find.textContaining('general educational information'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('rather than formal legal advice'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('onboarding-next-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Guidance for your situation'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('onboarding-back-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Read before you sign'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('onboarding-next-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('onboarding-next-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('See your progress grow'), findsOneWidget);
+    expect(find.text('Get started'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('onboarding-finish-button')));
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsOneWidget);
