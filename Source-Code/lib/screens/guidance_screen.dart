@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/local_storage_service.dart';
 import '../theme/app_theme.dart';
 
 class _GuidanceTopic {
   const _GuidanceTopic({
+    required this.id,
     required this.label,
     required this.title,
     required this.summary,
@@ -12,6 +14,7 @@ class _GuidanceTopic {
     required this.nextSteps,
   });
 
+  final String id;
   final String label;
   final String title;
   final String summary;
@@ -22,6 +25,7 @@ class _GuidanceTopic {
 
 const _topics = [
   _GuidanceTopic(
+    id: 'renting',
     label: 'Renting',
     title: 'Repairs, deposits & lease problems',
     summary: 'Use this checklist when a repair is being ignored, a deposit is withheld, or a lease term feels unclear.',
@@ -40,6 +44,7 @@ const _topics = [
     ],
   ),
   _GuidanceTopic(
+    id: 'work',
     label: 'Work',
     title: 'Pay, hours & workplace concerns',
     summary: 'Organise the facts first, then use the right internal and public channels for a workplace issue.',
@@ -58,6 +63,7 @@ const _topics = [
     ],
   ),
   _GuidanceTopic(
+    id: 'consumer',
     label: 'Consumer',
     title: 'Refunds, cancellations & faulty goods',
     summary: 'Know what you agreed to, what went wrong, and how to ask for a fair remedy without losing your rights.',
@@ -76,6 +82,7 @@ const _topics = [
     ],
   ),
   _GuidanceTopic(
+    id: 'notices',
     label: 'Notices',
     title: 'Official letters & legal deadlines',
     summary: 'A notice can start a clock. Identify who sent it, what they want, and the exact date you must act.',
@@ -110,6 +117,12 @@ class _GuidanceScreenState extends State<GuidanceScreen>
   };
 
   @override
+  void initState() {
+    super.initState();
+    _restoreChecklists();
+  }
+
+  @override
   bool get wantKeepAlive => true;
 
   _GuidanceTopic get _topic => _topics[_selectedTopic];
@@ -117,18 +130,51 @@ class _GuidanceScreenState extends State<GuidanceScreen>
   Set<int> get _checked =>
       _checkedByTopic.putIfAbsent(_selectedTopic, () => {});
 
+  Future<void> _restoreChecklists() async {
+    final storage = await LocalStorageService.getInstance();
+    final states = await storage.getChecklistStates();
+    if (!mounted) return;
+    final topicIndexById = {
+      for (var index = 0; index < _topics.length; index++)
+        _topics[index].id: index,
+    };
+    setState(() {
+      for (final entry in states.entries) {
+        final topicIndex = topicIndexById[entry.key];
+        if (topicIndex == null) continue;
+        final itemCount = _topics[topicIndex].checklist.length;
+        _checkedByTopic[topicIndex] = entry.value
+            .map(int.tryParse)
+            .whereType<int>()
+            .where((index) => index >= 0 && index < itemCount)
+            .toSet();
+      }
+    });
+  }
+
+  Future<void> _persistChecklist(int topicIndex, Set<int> checked) async {
+    final storage = await LocalStorageService.getInstance();
+    await storage.setChecklistState(
+      _topics[topicIndex].id,
+      checked.map((index) => index.toString()),
+    );
+  }
+
   void _toggleItem(int index) {
     setState(() {
       if (!_checked.add(index)) {
         _checked.remove(index);
       }
     });
+    final snapshot = Set<int>.from(_checked);
+    _persistChecklist(_selectedTopic, snapshot);
   }
 
   void _resetChecklist() {
     setState(() {
       _checked.clear();
     });
+    _persistChecklist(_selectedTopic, const <int>{});
   }
 
   @override

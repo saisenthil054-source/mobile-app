@@ -1,7 +1,9 @@
 import 'package:dogparksnear/main.dart';
+import 'package:dogparksnear/services/local_storage_service.dart';
 import 'package:dogparksnear/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Finder _navLabel(String label) {
   return find.descendant(
@@ -17,6 +19,11 @@ Future<void> _openShell(WidgetTester tester) async {
 }
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    LocalStorageService.resetInstanceForTesting();
+  });
+
   testWidgets('Clausewise shows splash then 4-tab navigation shell', (
     WidgetTester tester,
   ) async {

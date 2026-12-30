@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/local_storage_service.dart';
 import '../theme/app_theme.dart';
 
 class _ClauseExercise {
@@ -76,9 +77,42 @@ class _PracticeScreenState extends State<PracticeScreen>
   final Set<int> _correctAnswers = {};
 
   @override
+  void initState() {
+    super.initState();
+    _restorePracticeProgress();
+  }
+
+  @override
   bool get wantKeepAlive => true;
 
   _ClauseExercise get _exercise => _exercises[_exerciseIndex];
+
+  Future<void> _restorePracticeProgress() async {
+    final storage = await LocalStorageService.getInstance();
+    final progress = await storage.getUserProgress();
+    if (!mounted) return;
+    final restored = <int>{};
+    for (final entry in progress.entries) {
+      if (!entry.key.startsWith('practice:')) continue;
+      final index = int.tryParse(entry.key.substring('practice:'.length));
+      if (index != null &&
+          index >= 0 &&
+          index < _exercises.length &&
+          entry.value >= 1) {
+        restored.add(index);
+      }
+    }
+    setState(() {
+      _correctAnswers
+        ..clear()
+        ..addAll(restored);
+    });
+  }
+
+  Future<void> _persistAnswer(int exerciseIndex) async {
+    final storage = await LocalStorageService.getInstance();
+    await storage.updateUserProgress('practice:$exerciseIndex', 1);
+  }
 
   void _selectOption(int optionIndex) {
     if (_selectedOption != null) return;
@@ -88,6 +122,9 @@ class _PracticeScreenState extends State<PracticeScreen>
         _correctAnswers.add(_exerciseIndex);
       }
     });
+    if (optionIndex == _exercise.correctIndex) {
+      _persistAnswer(_exerciseIndex);
+    }
   }
 
   void _nextExercise() {

@@ -1,57 +1,67 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/clausewise_models.dart';
+import '../services/local_storage_service.dart';
 import '../theme/app_theme.dart';
 
 class _CompletedLesson {
   const _CompletedLesson({
+    required this.id,
     required this.title,
     required this.track,
     required this.completedAt,
     required this.minutes,
   });
 
+  final String id;
   final String title;
   final String track;
   final String completedAt;
   final int minutes;
 }
 
-class _JournalReflection {
-  const _JournalReflection({
-    required this.text,
-    required this.createdAt,
-    required this.lesson,
-  });
-
-  final String text;
-  final String createdAt;
-  final String lesson;
-}
-
-const _completedLessons = [
+const _lessonCatalog = [
   _CompletedLesson(
+    id: 'contracts-basics',
     title: 'Contracts: The Basics',
     track: 'Foundations',
-    completedAt: 'Today',
+    completedAt: 'Saved offline',
     minutes: 18,
   ),
   _CompletedLesson(
-    title: 'Reading a Residential Lease',
+    id: 'tenant-rights',
+    title: 'Tenant Rights & Leases',
     track: 'Housing',
-    completedAt: 'Yesterday',
+    completedAt: 'Saved offline',
+    minutes: 22,
+  ),
+  _CompletedLesson(
+    id: 'starting-a-job',
+    title: 'Starting a New Job',
+    track: 'Work',
+    completedAt: 'Saved offline',
+    minutes: 16,
+  ),
+  _CompletedLesson(
+    id: 'consumer-refunds',
+    title: 'Purchases & Refunds',
+    track: 'Consumer',
+    completedAt: 'Saved offline',
     minutes: 12,
   ),
   _CompletedLesson(
-    title: 'When a Legal Notice Arrives',
+    id: 'legal-notices',
+    title: 'Understanding Legal Notices',
     track: 'Foundations',
-    completedAt: '3 days ago',
-    minutes: 10,
+    completedAt: 'Saved offline',
+    minutes: 15,
   ),
   _CompletedLesson(
-    title: 'Refunds & Return Policies',
-    track: 'Consumer',
-    completedAt: 'Last week',
-    minutes: 9,
+    id: 'workplace-safety',
+    title: 'Workplace Safety & Reporting',
+    track: 'Work',
+    completedAt: 'Saved offline',
+    minutes: 14,
   ),
 ];
 
@@ -65,20 +75,16 @@ class JournalScreen extends StatefulWidget {
 class _JournalScreenState extends State<JournalScreen>
     with AutomaticKeepAliveClientMixin<JournalScreen> {
   final TextEditingController _reflectionController = TextEditingController();
-  final List<_JournalReflection> _reflections = [
-    const _JournalReflection(
-      text: 'A contract can look standard and still contain a notice window that shortens my options. I will mark renewal dates immediately.',
-      createdAt: 'Yesterday',
-      lesson: 'Contracts: The Basics',
-    ),
-    const _JournalReflection(
-      text: 'For a repair request, keep it in writing and include dated photos. A clear timeline makes follow-up much easier.',
-      createdAt: '3 days ago',
-      lesson: 'Reading a Residential Lease',
-    ),
-  ];
+  final List<LearningLogEntry> _reflections = [];
+  final List<_CompletedLesson> _completedLessons = [];
 
   String _selectedFilter = 'All';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadJournalData();
+  }
 
   @override
   bool get wantKeepAlive => true;
@@ -89,7 +95,39 @@ class _JournalScreenState extends State<JournalScreen>
     super.dispose();
   }
 
-  void _saveReflection() {
+  Future<void> _loadJournalData() async {
+    final storage = await LocalStorageService.getInstance();
+    final entries = await storage.getJournalEntries();
+    final completedIds = await storage.getCompletedLessonIds();
+    if (!mounted) return;
+    final knownIds = _lessonCatalog.map((lesson) => lesson.id).toSet();
+    setState(() {
+      _reflections
+        ..clear()
+        ..addAll(
+          entries.where(
+            (entry) => entry.entryType == LearningLogEntryType.reflection,
+          ),
+        );
+      _completedLessons
+        ..clear()
+        ..addAll([
+          for (final lesson in _lessonCatalog)
+            if (completedIds.contains(lesson.id)) lesson,
+          for (final id in completedIds)
+            if (!knownIds.contains(id))
+              _CompletedLesson(
+                id: id,
+                title: id,
+                track: 'Learning',
+                completedAt: 'Saved offline',
+                minutes: 0,
+              ),
+        ]);
+    });
+  }
+
+  Future<void> _saveReflection() async {
     final text = _reflectionController.text.trim();
     if (text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -100,15 +138,11 @@ class _JournalScreenState extends State<JournalScreen>
       );
       return;
     }
+    final storage = await LocalStorageService.getInstance();
+    final entry = await storage.addReflection(text);
+    if (!mounted) return;
     setState(() {
-      _reflections.insert(
-        0,
-        _JournalReflection(
-          text: text,
-          createdAt: 'Just now',
-          lesson: 'Personal reflection',
-        ),
-      );
+      _reflections.insert(0, entry);
       _selectedFilter = 'All';
       _reflectionController.clear();
     });
@@ -119,6 +153,17 @@ class _JournalScreenState extends State<JournalScreen>
         duration: Duration(seconds: 2),
       ),
     );
+  }
+
+  String _formatEntryDate(DateTime date) {
+    final now = DateTime.now();
+    final difference = now.difference(date);
+    if (difference.inMinutes < 1) return 'Just now';
+    if (difference.inHours < 24 && now.day == date.day) return 'Today';
+    if (difference.inDays < 2) return 'Yesterday';
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+    return '${date.year}-$month-$day';
   }
 
   @override
@@ -294,9 +339,18 @@ class _JournalScreenState extends State<JournalScreen>
               ),
               child: Text('Completed lessons', style: textTheme.titleMedium),
             ),
-            ..._completedLessons.map(
-              (lesson) => _LessonRecordCard(lesson: lesson),
-            ),
+            if (_completedLessons.isEmpty)
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Text(
+                  'Complete a module in Learn and it will be saved here.',
+                  style: textTheme.bodySmall,
+                ),
+              )
+            else
+              ..._completedLessons.map(
+                (lesson) => _LessonRecordCard(lesson: lesson),
+              ),
           ],
           if (showNotes) ...[
             Padding(
@@ -318,7 +372,10 @@ class _JournalScreenState extends State<JournalScreen>
               )
             else
               ..._reflections.map(
-                (reflection) => _ReflectionCard(reflection: reflection),
+                (reflection) => _ReflectionCard(
+                  reflection: reflection,
+                  dateLabel: _formatEntryDate(reflection.occurredAt),
+                ),
               ),
           ],
         ],
@@ -425,9 +482,10 @@ class _LessonRecordCard extends StatelessWidget {
 }
 
 class _ReflectionCard extends StatelessWidget {
-  const _ReflectionCard({required this.reflection});
+  const _ReflectionCard({required this.reflection, required this.dateLabel});
 
-  final _JournalReflection reflection;
+  final LearningLogEntry reflection;
+  final String dateLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -456,13 +514,13 @@ class _ReflectionCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
-                  child: Text(reflection.lesson, style: textTheme.labelMedium),
+                  child: Text(reflection.title, style: textTheme.labelMedium),
                 ),
-                Text(reflection.createdAt, style: textTheme.labelSmall),
+                Text(dateLabel, style: textTheme.labelSmall),
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
-            Text(reflection.text, style: textTheme.bodyMedium),
+            Text(reflection.notes, style: textTheme.bodyMedium),
           ],
         ),
       ),

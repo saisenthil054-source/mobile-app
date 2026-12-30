@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/local_storage_service.dart';
 import '../theme/app_theme.dart';
 
 class _LearnModule {
@@ -100,10 +101,65 @@ class _LearnScreenState extends State<LearnScreen>
     with AutomaticKeepAliveClientMixin<LearnScreen> {
   final TextEditingController _searchController = TextEditingController();
   final Set<String> _bookmarked = {'tenant-rights'};
+  final Map<String, double> _moduleProgress = {};
+  final Set<String> _completedLessonIds = {};
   String _selectedTrack = 'All';
 
   @override
+  void initState() {
+    super.initState();
+    _restoreProgress();
+  }
+
+  @override
   bool get wantKeepAlive => true;
+
+  double _progressFor(_LearnModule module) {
+    if (_completedLessonIds.contains(module.id)) return 1;
+    return _moduleProgress[module.id] ?? module.progress;
+  }
+
+  Future<void> _restoreProgress() async {
+    final storage = await LocalStorageService.getInstance();
+    final progress = await storage.getUserProgress();
+    final completed = await storage.getCompletedLessonIds();
+    if (!mounted) return;
+    setState(() {
+      _moduleProgress
+        ..clear()
+        ..addAll(progress);
+      _completedLessonIds
+        ..clear()
+        ..addAll(completed);
+    });
+  }
+
+  Future<void> _openModule(_LearnModule module) async {
+    final current = _progressFor(module);
+    final next = current >= 1 ? 1.0 : (current + 0.25).clamp(0.0, 1.0);
+    setState(() {
+      _moduleProgress[module.id] = next;
+      if (next >= 1) {
+        _completedLessonIds.add(module.id);
+      }
+    });
+    final storage = await LocalStorageService.getInstance();
+    await storage.updateUserProgress(module.id, next);
+    if (next >= 1) {
+      await storage.markLessonCompleted(module.id);
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          next >= 1
+              ? 'Completed "${module.title}" and saved your progress.'
+              : 'Saved ${(next * 100).round()}% progress in "${module.title}".',
+        ),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -139,6 +195,15 @@ class _LearnScreenState extends State<LearnScreen>
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final modules = _visibleModules;
+    final progressValues = {
+      for (final module in _modules) module.id: _progressFor(module),
+    }.values;
+    final inProgressCount = progressValues
+        .where((progress) => progress > 0 && progress < 1)
+        .length;
+    final completedCount = progressValues
+        .where((progress) => progress >= 1)
+        .length;
 
     return Scaffold(
       appBar: AppBar(
@@ -157,7 +222,7 @@ class _LearnScreenState extends State<LearnScreen>
                   borderRadius: BorderRadius.circular(AppRadii.pill),
                 ),
                 child: Text(
-                  '4 in progress',
+                  '$inProgressCount in progress',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colorScheme.onSecondaryContainer,
                   ),
@@ -180,6 +245,9 @@ class _LearnScreenState extends State<LearnScreen>
             child: _LearnHero(
               textTheme: theme.textTheme,
               colorScheme: colorScheme,
+              moduleCount: _modules.length,
+              inProgressCount: inProgressCount,
+              completedCount: completedCount,
             ),
           ),
           Padding(
@@ -280,16 +348,10 @@ class _LearnScreenState extends State<LearnScreen>
             ...modules.map(
               (module) => _ModuleCard(
                 module: module,
+                progress: _progressFor(module),
                 isBookmarked: _bookmarked.contains(module.id),
                 onBookmark: () => _toggleBookmark(module.id),
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Opening "${module.title}"'),
-                      duration: const Duration(seconds: 2),
-                    ),
-                  );
-                },
+                onTap: () => _openModule(module),
               ),
             ),
         ],
@@ -299,10 +361,19 @@ class _LearnScreenState extends State<LearnScreen>
 }
 
 class _LearnHero extends StatelessWidget {
-  const _LearnHero({required this.textTheme, required this.colorScheme});
+  const _LearnHero({
+    required this.textTheme,
+    required this.colorScheme,
+    required this.moduleCount,
+    required this.inProgressCount,
+    required this.completedCount,
+  });
 
   final TextTheme textTheme;
   final ColorScheme colorScheme;
+  final int moduleCount;
+  final int inProgressCount;
+  final int completedCount;
 
   @override
   Widget build(BuildContext context) {
@@ -348,21 +419,21 @@ class _LearnHero extends StatelessWidget {
           Row(
             children: [
               _HeroStat(
-                value: '6',
+                value: '$moduleCount',
                 label: 'modules',
                 colorScheme: colorScheme,
                 textTheme: textTheme,
               ),
               const SizedBox(width: AppSpacing.lg),
               _HeroStat(
-                value: '4',
+                value: '$inProgressCount',
                 label: 'in progress',
                 colorScheme: colorScheme,
                 textTheme: textTheme,
               ),
               const SizedBox(width: AppSpacing.lg),
               _HeroStat(
-                value: '1',
+                value: '$completedCount',
                 label: 'completed',
                 colorScheme: colorScheme,
                 textTheme: textTheme,
@@ -415,12 +486,14 @@ class _HeroStat extends StatelessWidget {
 class _ModuleCard extends StatelessWidget {
   const _ModuleCard({
     required this.module,
+    required this.progress,
     required this.isBookmarked,
     required this.onBookmark,
     required this.onTap,
   });
 
   final _LearnModule module;
+  final double progress;
   final bool isBookmarked;
   final VoidCallback onBookmark;
   final VoidCallback onTap;
@@ -430,8 +503,8 @@ class _ModuleCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
-    final isComplete = module.progress >= 1;
-    final isStarted = module.progress > 0;
+    final isComplete = progress >= 1;
+    final isStarted = progress > 0;
 
     return Card(
       margin: const EdgeInsets.fromLTRB(
@@ -535,14 +608,11 @@ class _ModuleCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(AppRadii.pill),
-                  child: LinearProgressIndicator(
-                    value: module.progress,
-                    minHeight: 6,
-                  ),
+                  child: LinearProgressIndicator(value: progress, minHeight: 6),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  '${(module.progress * 100).round()}% complete',
+                  '${(progress * 100).round()}% complete',
                   style: textTheme.labelSmall,
                 ),
               ],
