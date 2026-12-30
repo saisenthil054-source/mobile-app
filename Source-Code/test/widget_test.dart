@@ -131,6 +131,34 @@ void main() {
     expect(find.text('Data & Privacy Clauses'), findsOneWidget);
   });
 
+  testWidgets('Learn topic opens lesson detail and saves completion', (
+    WidgetTester tester,
+  ) async {
+    await _openShell(tester);
+
+    await tester.drag(find.byType(ListView).first, const Offset(0, -240));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Public Procurement & Tenders'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lesson details'), findsOneWidget);
+    expect(find.text('What This Clause Means'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('lesson-mark-learned-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Marked as Learned'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Explore topics'), findsOneWidget);
+
+    final storage = await LocalStorageService.getInstance();
+    expect(
+      await storage.isLessonCompleted('public-procurement-tenders'),
+      isTrue,
+    );
+  });
+
   test('light and dark themes use the Clausewise brand palette', () {
     final light = AppTheme.lightTheme;
     final dark = AppTheme.darkTheme;

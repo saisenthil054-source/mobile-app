@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/local_storage_service.dart';
 import '../theme/app_theme.dart';
+import 'lesson_detail_screen.dart';
 
 class _LearnModule {
   const _LearnModule({
@@ -151,30 +152,13 @@ class _LearnScreenState extends State<LearnScreen>
   }
 
   Future<void> _openModule(_LearnModule module) async {
-    final current = _progressFor(module);
-    final next = current >= 1 ? 1.0 : (current + 0.25).clamp(0.0, 1.0);
-    setState(() {
-      _moduleProgress[module.id] = next;
-      if (next >= 1) {
-        _completedLessonIds.add(module.id);
-      }
-    });
-    final storage = await LocalStorageService.getInstance();
-    await storage.updateUserProgress(module.id, next);
-    if (next >= 1) {
-      await storage.markLessonCompleted(module.id);
-    }
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          next >= 1
-              ? 'Completed "${module.title}" and saved your progress.'
-              : 'Saved ${(next * 100).round()}% progress in "${module.title}".',
-        ),
-        duration: const Duration(seconds: 2),
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LessonDetailScreen(topicId: module.id),
       ),
     );
+    if (!mounted) return;
+    await _restoreProgress();
   }
 
   @override
