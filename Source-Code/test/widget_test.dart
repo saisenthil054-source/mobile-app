@@ -3,8 +3,21 @@ import 'package:dogparksnear/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+Finder _navLabel(String label) {
+  return find.descendant(
+    of: find.byType(NavigationBar),
+    matching: find.text(label),
+  );
+}
+
+Future<void> _openShell(WidgetTester tester) async {
+  await tester.pumpWidget(const ClausewiseApp());
+  await tester.pump(const Duration(seconds: 2));
+  await tester.pumpAndSettle();
+}
+
 void main() {
-  testWidgets('Clausewise shows splash then 5-tab navigation shell', (
+  testWidgets('Clausewise shows splash then 4-tab navigation shell', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const ClausewiseApp());
@@ -15,12 +28,67 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
 
-    expect(find.text('Green Valley Dog Park'), findsOneWidget);
-    expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Explore Map'), findsOneWidget);
-    expect(find.text('Favorites'), findsOneWidget);
-    expect(find.text('Reports'), findsOneWidget);
-    expect(find.text('Profile'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(NavigationDestination), findsNWidgets(4));
+    expect(_navLabel('Learn'), findsOneWidget);
+    expect(_navLabel('Practice'), findsOneWidget);
+    expect(_navLabel('Guidance'), findsOneWidget);
+    expect(_navLabel('Journal'), findsOneWidget);
+    expect(find.text('Explore modules'), findsOneWidget);
+    expect(find.text('Contracts: The Basics'), findsOneWidget);
+  });
+
+  testWidgets('tab state is preserved while switching between tabs', (
+    WidgetTester tester,
+  ) async {
+    await _openShell(tester);
+
+    final searchField = find.byKey(const ValueKey('learn-search-field'));
+    await tester.enterText(searchField, 'lease');
+    await tester.pumpAndSettle();
+    expect(find.text('Tenant Rights & Leases'), findsOneWidget);
+    expect(find.text('Contracts: The Basics'), findsNothing);
+
+    await tester.tap(_navLabel('Practice'));
+    await tester.pumpAndSettle();
+    expect(find.text('Contract reading exercises'), findsOneWidget);
+    final correctOption = find.byKey(const ValueKey('practice-option-0-1'));
+    await tester.ensureVisible(correctOption);
+    await tester.tap(correctOption);
+    await tester.pumpAndSettle();
+    expect(find.text('Good reading'), findsOneWidget);
+
+    await tester.tap(_navLabel('Guidance'));
+    await tester.pumpAndSettle();
+    final thirdCheck = find.byKey(const ValueKey('guidance-check-0-2'));
+    await tester.ensureVisible(thirdCheck);
+    await tester.tap(thirdCheck);
+    await tester.pumpAndSettle();
+    expect(find.text('3 of 4 done'), findsOneWidget);
+
+    await tester.tap(_navLabel('Journal'));
+    await tester.pumpAndSettle();
+    final reflectionField = find.byKey(
+      const ValueKey('journal-reflection-field'),
+    );
+    await tester.ensureVisible(reflectionField);
+    await tester.enterText(reflectionField, 'Notice deadlines matter.');
+    final saveButton = find.byKey(const ValueKey('journal-save-button'));
+    await tester.ensureVisible(saveButton);
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+    await tester.drag(
+      find.byKey(const ValueKey('journal-list')),
+      const Offset(0, -600),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Notice deadlines matter.'), findsOneWidget);
+
+    await tester.tap(_navLabel('Learn'));
+    await tester.pumpAndSettle();
+    expect(searchField, findsOneWidget);
+    expect(tester.widget<TextField>(searchField).controller?.text, 'lease');
+    expect(find.text('Tenant Rights & Leases'), findsOneWidget);
   });
 
   test('light and dark themes use the Clausewise brand palette', () {
