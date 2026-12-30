@@ -25,79 +25,79 @@ class _GuidanceTopic {
 
 const _topics = [
   _GuidanceTopic(
-    id: 'renting',
-    label: 'Renting',
-    title: 'Repairs, deposits & lease problems',
-    summary: 'Use this checklist when a repair is being ignored, a deposit is withheld, or a lease term feels unclear.',
-    icon: Icons.home_work_outlined,
+    id: 'vendor-contract',
+    label: 'Vendor contract',
+    title: 'Reviewing a vendor contract',
+    summary: 'Use this reading path when a supplier sends a contract for goods or services.',
+    icon: Icons.description_outlined,
     checklist: [
-      'Read your lease and any notices carefully.',
-      'Photograph or record the issue with dates.',
-      'Send a written repair or refund request.',
-      'Keep copies of replies, receipts, and messages.',
+      'Identify the parties, services, and contract term.',
+      'Check deliverables, acceptance, and payment triggers.',
+      'Flag renewal, termination, and liability clauses.',
+      'Note deadlines, notices, and required approvals.',
     ],
     nextSteps: [
-      'Check local notice rules and repair deadlines for your area.',
-      'Put your request in writing and keep proof of delivery.',
-      'Ask your local tenant advice service or housing authority for help.',
-      'Get legal advice before withholding rent or ending a lease early.',
+      'Read the scope and deliverables first, then check what counts as accepted work.',
+      'Match each payment term to a clear milestone, invoice, or service level.',
+      'Mark notice periods and auto-renewal dates in a calendar before signing.',
+      'Ask about unclear obligations, liability caps, or indemnities in writing before you commit.',
     ],
   ),
   _GuidanceTopic(
-    id: 'work',
-    label: 'Work',
-    title: 'Pay, hours & workplace concerns',
-    summary: 'Organise the facts first, then use the right internal and public channels for a workplace issue.',
-    icon: Icons.badge_outlined,
-    checklist: [
-      'Keep your contract, payslips, and written policies.',
-      'Record dates, hours, and what was said.',
-      'Review the workplace complaint procedure.',
-      'Report safety concerns to the right person in writing.',
-    ],
-    nextSteps: [
-      'Raise the issue informally with your manager or HR.',
-      'Submit a written complaint following the company policy.',
-      'Contact your labour office or workplace regulator if unresolved.',
-      'Speak with a workplace adviser before resigning or making a claim.',
-    ],
-  ),
-  _GuidanceTopic(
-    id: 'consumer',
-    label: 'Consumer',
-    title: 'Refunds, cancellations & faulty goods',
-    summary: 'Know what you agreed to, what went wrong, and how to ask for a fair remedy without losing your rights.',
-    icon: Icons.shopping_bag_outlined,
-    checklist: [
-      'Save the order confirmation, receipt, and product listing.',
-      'Note the delivery date and any promised terms.',
-      'Contact the seller in writing with a clear request.',
-      'Check the returns policy and your local consumer rights.',
-    ],
-    nextSteps: [
-      'Ask the seller for a repair, replacement, or refund in writing.',
-      'Give a reasonable deadline for the seller to respond.',
-      'Use your card provider’s dispute process if payment is protected.',
-      'Contact your local consumer protection office for guidance.',
-    ],
-  ),
-  _GuidanceTopic(
-    id: 'notices',
-    label: 'Notices',
-    title: 'Official letters & legal deadlines',
-    summary: 'A notice can start a clock. Identify who sent it, what they want, and the exact date you must act.',
+    id: 'public-service-notice',
+    label: 'Public notice',
+    title: 'Understanding a public service notice',
+    summary: 'Work out who issued the notice, what it asks for, and which deadlines or rights are affected.',
     icon: Icons.mark_email_unread_outlined,
     checklist: [
-      'Note the date the notice was sent and received.',
-      'Identify the sender, claim, and deadline.',
-      'Keep the original letter and envelope.',
-      'Check whether the notice matches your agreement.',
+      'Note the sender, notice type, and date received.',
+      'Find the action requested and the deadline.',
+      'Check the notice against your agreement or records.',
+      'Keep a copy of the notice and any response.',
     ],
     nextSteps: [
-      'Write down every deadline in a calendar.',
-      'Reply in writing if you dispute or need more information.',
-      'Contact the relevant authority or legal aid service promptly.',
-      'Do not ignore a court or official notice — seek advice early.',
+      'Read once for the headline request, then again for dates and referenced documents.',
+      'Confirm whether it is informational, a request for action, or a formal enforcement step.',
+      'Compare the facts and figures with your contract, invoices, or prior correspondence.',
+      'Respond in writing by the stated deadline and ask for clarification if anything is unclear.',
+    ],
+  ),
+  _GuidanceTopic(
+    id: 'unclear-obligations',
+    label: 'Unclear obligations',
+    title: 'Spotting unclear obligations',
+    summary: 'Read for vague duties, missing owners, and open-ended discretion that could shift risk to you.',
+    icon: Icons.manage_search_outlined,
+    checklist: [
+      'Highlight vague words like reasonable, promptly, or as needed.',
+      'Check who must perform each duty and by when.',
+      'Look for missing standards, owners, or approval steps.',
+      'Note any unilateral right to change scope or price.',
+    ],
+    nextSteps: [
+      'Turn each vague obligation into a plain question: who, what, when, and how is it measured?',
+      'Check whether standards or service levels are defined elsewhere in the contract.',
+      'Flag one-sided variation, suspension, or approval rights for clarification.',
+      'Ask for written wording that fixes the duty, deadline, and consequence of delay.',
+    ],
+  ),
+  _GuidanceTopic(
+    id: 'termination-disputes',
+    label: 'Termination & disputes',
+    title: 'Reviewing termination & dispute terms',
+    summary: 'Check how the contract can end, what notice is needed, and how disagreements are escalated.',
+    icon: Icons.handshake_outlined,
+    checklist: [
+      'Find termination rights, notice periods, and cure windows.',
+      'Check what happens to payments, data, and ongoing work.',
+      'Note dispute stages such as escalation or mediation.',
+      'Save the clauses on liability caps and survival.',
+    ],
+    nextSteps: [
+      'Trace each termination route and note whether cause, notice, or payment is required.',
+      'Read exit, handover, and survival clauses together so you know what continues after ending.',
+      'Map dispute deadlines and required steps before taking a claim to a court or tribunal.',
+      'Seek advice early if a termination notice or dispute deadline is close.',
     ],
   ),
 ];
@@ -204,7 +204,7 @@ class _GuidanceScreenState extends State<GuidanceScreen>
                   borderRadius: BorderRadius.circular(AppRadii.pill),
                 ),
                 child: Text(
-                  'General guidance',
+                  'Reading guidance',
                   style: textTheme.labelSmall?.copyWith(
                     color: colorScheme.onTertiaryContainer,
                   ),
@@ -215,6 +215,7 @@ class _GuidanceScreenState extends State<GuidanceScreen>
         ],
       ),
       body: ListView(
+        key: const ValueKey('guidance-list'),
         padding: const EdgeInsets.only(bottom: AppSpacing.xl),
         children: [
           Padding(
@@ -228,12 +229,12 @@ class _GuidanceScreenState extends State<GuidanceScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Your situation, step by step',
+                  'Choose your contract situation',
                   style: textTheme.headlineSmall,
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Pick a topic for a practical checklist and lawful next steps. You can tick items off as you go.',
+                  'Pick the situation that matches your document, then follow a reading checklist and step-by-step guidance.',
                   style: textTheme.bodyMedium,
                 ),
               ],
@@ -241,20 +242,22 @@ class _GuidanceScreenState extends State<GuidanceScreen>
           ),
           SizedBox(
             height: 44,
-            child: ListView.separated(
+            child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              itemCount: _topics.length,
-              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
-              itemBuilder: (context, index) {
-                final topic = _topics[index];
-                return ChoiceChip(
-                  avatar: Icon(topic.icon, size: 18),
-                  label: Text(topic.label),
-                  selected: _selectedTopic == index,
-                  onSelected: (_) => setState(() => _selectedTopic = index),
-                );
-              },
+              child: Row(
+                children: [
+                  for (var index = 0; index < _topics.length; index++) ...[
+                    if (index > 0) const SizedBox(width: AppSpacing.sm),
+                    ChoiceChip(
+                      avatar: Icon(_topics[index].icon, size: 18),
+                      label: Text(_topics[index].label),
+                      selected: _selectedTopic == index,
+                      onSelected: (_) => setState(() => _selectedTopic = index),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -328,7 +331,7 @@ class _GuidanceScreenState extends State<GuidanceScreen>
                             children: [
                               Expanded(
                                 child: Text(
-                                  'Your checklist',
+                                  'Reading checklist',
                                   style: textTheme.titleSmall,
                                 ),
                               ),
@@ -387,7 +390,10 @@ class _GuidanceScreenState extends State<GuidanceScreen>
                     ),
                   ),
                   const SizedBox(height: AppSpacing.lg),
-                  Text('Lawful next steps', style: textTheme.titleMedium),
+                  Text(
+                    'Step-by-step reading guidance',
+                    style: textTheme.titleMedium,
+                  ),
                   const SizedBox(height: AppSpacing.sm),
                   ...List.generate(_topic.nextSteps.length, (index) {
                     return Padding(

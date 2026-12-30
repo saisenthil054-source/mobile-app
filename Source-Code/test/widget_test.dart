@@ -100,8 +100,12 @@ void main() {
 
     await tester.tap(_navLabel('Guidance'));
     await tester.pumpAndSettle();
+    await tester.drag(
+      find.byKey(const ValueKey('guidance-list')),
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
     final thirdCheck = find.byKey(const ValueKey('guidance-check-0-2'));
-    await tester.ensureVisible(thirdCheck);
     await tester.tap(thirdCheck);
     await tester.pumpAndSettle();
     expect(find.text('3 of 4 done'), findsOneWidget);
