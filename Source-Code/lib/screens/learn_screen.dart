@@ -8,6 +8,7 @@ class _LearnModule {
     required this.id,
     required this.title,
     required this.track,
+    required this.difficulty,
     required this.description,
     required this.lessons,
     required this.minutes,
@@ -18,6 +19,7 @@ class _LearnModule {
   final String id;
   final String title;
   final String track;
+  final String difficulty;
   final String description;
   final int lessons;
   final int minutes;
@@ -25,68 +27,82 @@ class _LearnModule {
   final IconData icon;
 }
 
-const _tracks = ['All', 'Foundations', 'Housing', 'Work', 'Consumer'];
+const _tracks = [
+  'All',
+  'Procurement',
+  'Municipal',
+  'Grants',
+  'Privacy',
+  'Disputes',
+  'Liability',
+];
 
 const _modules = [
   _LearnModule(
-    id: 'contracts-basics',
-    title: 'Contracts: The Basics',
-    track: 'Foundations',
-    description: 'Learn what makes an agreement enforceable and where key terms usually hide.',
-    lessons: 4,
-    minutes: 18,
-    progress: 0.75,
-    icon: Icons.description_outlined,
-  ),
-  _LearnModule(
-    id: 'tenant-rights',
-    title: 'Tenant Rights & Leases',
-    track: 'Housing',
-    description: 'Understand rent, repairs, deposits, and notice rules before you sign or move.',
+    id: 'public-procurement-tenders',
+    title: 'Public Procurement & Tenders',
+    track: 'Procurement',
+    difficulty: 'Intermediate',
+    description: 'Read tenders, evaluation criteria, and contract award terms before you bid or sign.',
     lessons: 5,
-    minutes: 22,
-    progress: 0.4,
-    icon: Icons.home_work_outlined,
-  ),
-  _LearnModule(
-    id: 'starting-a-job',
-    title: 'Starting a New Job',
-    track: 'Work',
-    description: 'Review offer letters, pay terms, working hours, and workplace protections.',
-    lessons: 4,
-    minutes: 16,
-    progress: 0.0,
-    icon: Icons.badge_outlined,
-  ),
-  _LearnModule(
-    id: 'consumer-refunds',
-    title: 'Purchases & Refunds',
-    track: 'Consumer',
-    description: 'Know your options when a product is faulty, late, or not as described.',
-    lessons: 3,
     minutes: 12,
-    progress: 1.0,
-    icon: Icons.shopping_bag_outlined,
+    progress: 0.35,
+    icon: Icons.gavel_outlined,
   ),
   _LearnModule(
-    id: 'legal-notices',
-    title: 'Understanding Legal Notices',
-    track: 'Foundations',
-    description: 'Read letters, demands, and official notices with a clear checklist of deadlines.',
+    id: 'municipal-service-agreements',
+    title: 'Municipal Service Agreements',
+    track: 'Municipal',
+    difficulty: 'Beginner',
+    description: 'Understand service levels, payment terms, and reporting duties in local government contracts.',
     lessons: 4,
-    minutes: 15,
+    minutes: 9,
     progress: 0.0,
-    icon: Icons.mark_email_unread_outlined,
+    icon: Icons.account_balance_outlined,
   ),
   _LearnModule(
-    id: 'workplace-safety',
-    title: 'Workplace Safety & Reporting',
-    track: 'Work',
-    description: 'Recognise unsafe conditions and learn lawful ways to raise a concern at work.',
+    id: 'grant-funding-terms',
+    title: 'Grant & Funding Terms',
+    track: 'Grants',
+    difficulty: 'Intermediate',
+    description: 'Spot reporting deadlines, use-of-funds rules, and repayment conditions in grant agreements.',
     lessons: 4,
+    minutes: 11,
+    progress: 0.6,
+    icon: Icons.savings_outlined,
+  ),
+  _LearnModule(
+    id: 'data-privacy-clauses',
+    title: 'Data & Privacy Clauses',
+    track: 'Privacy',
+    difficulty: 'Advanced',
+    description: 'Review how personal data is collected, shared, stored, and protected in public contracts.',
+    lessons: 5,
     minutes: 14,
+    progress: 1.0,
+    icon: Icons.privacy_tip_outlined,
+  ),
+  _LearnModule(
+    id: 'termination-dispute-resolution',
+    title: 'Termination & Dispute Resolution',
+    track: 'Disputes',
+    difficulty: 'Advanced',
+    description: 'Learn how contracts end, what notice is required, and how disputes are escalated.',
+    lessons: 4,
+    minutes: 13,
+    progress: 0.0,
+    icon: Icons.rule_folder_outlined,
+  ),
+  _LearnModule(
+    id: 'liability-indemnification',
+    title: 'Liability & Indemnification',
+    track: 'Liability',
+    difficulty: 'Intermediate',
+    description: 'Examine risk allocation, insurance duties, and indemnity clauses before accepting liability.',
+    lessons: 4,
+    minutes: 10,
     progress: 0.2,
-    icon: Icons.health_and_safety_outlined,
+    icon: Icons.shield_outlined,
   ),
 ];
 
@@ -100,7 +116,7 @@ class LearnScreen extends StatefulWidget {
 class _LearnScreenState extends State<LearnScreen>
     with AutomaticKeepAliveClientMixin<LearnScreen> {
   final TextEditingController _searchController = TextEditingController();
-  final Set<String> _bookmarked = {'tenant-rights'};
+  final Set<String> _bookmarked = {'data-privacy-clauses'};
   final Map<String, double> _moduleProgress = {};
   final Set<String> _completedLessonIds = {};
   String _selectedTrack = 'All';
@@ -258,7 +274,7 @@ class _LearnScreenState extends State<LearnScreen>
               onChanged: (_) => setState(() {}),
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: 'Search modules and topics',
+                hintText: 'Search public contract topics',
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _searchController.text.isEmpty
                     ? null
@@ -303,8 +319,8 @@ class _LearnScreenState extends State<LearnScreen>
                 Expanded(
                   child: Text(
                     _selectedTrack == 'All'
-                        ? 'Explore modules'
-                        : '$_selectedTrack modules',
+                        ? 'Explore topics'
+                        : '$_selectedTrack topics',
                     style: theme.textTheme.titleMedium,
                   ),
                 ),
@@ -326,10 +342,10 @@ class _LearnScreenState extends State<LearnScreen>
                     color: colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  Text('No modules found', style: theme.textTheme.titleMedium),
+                  Text('No topics found', style: theme.textTheme.titleMedium),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    'Try a different topic or clear your search.',
+                    'Try a different subject or clear your search.',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall,
                   ),
@@ -393,7 +409,7 @@ class _LearnHero extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadii.pill),
             ),
             child: Text(
-              'LEGAL EDUCATION',
+              'PUBLIC CONTRACT READING',
               style: textTheme.labelSmall?.copyWith(
                 color: colorScheme.onPrimary,
                 letterSpacing: 1.0,
@@ -402,14 +418,14 @@ class _LearnHero extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            'Build legal confidence, one clear lesson at a time.',
+            'Read public contracts with confidence.',
             style: textTheme.headlineSmall?.copyWith(
               color: colorScheme.onPrimary,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Short, plain-language modules on everyday contracts, rights, and responsibilities.',
+            'Short, plain-language topics on procurement, municipal services, grants, privacy, disputes, and liability.',
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.onPrimary.withValues(alpha: 0.88),
               fontWeight: FontWeight.w500,
@@ -543,7 +559,10 @@ class _ModuleCard extends StatelessWidget {
                       children: [
                         Text(module.title, style: textTheme.titleSmall),
                         const SizedBox(height: 2),
-                        Text(module.track, style: textTheme.labelSmall),
+                        Text(
+                          '${module.track} • ${module.lessons} lessons',
+                          style: textTheme.labelSmall,
+                        ),
                       ],
                     ),
                   ),
@@ -564,61 +583,136 @@ class _ModuleCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               Text(module.description, style: textTheme.bodySmall),
               const SizedBox(height: AppSpacing.md),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  _InfoBadge(
+                    icon: Icons.signal_cellular_alt_rounded,
+                    label: module.difficulty,
+                    backgroundColor: _difficultyBackground(
+                      colorScheme,
+                      module.difficulty,
+                    ),
+                    foregroundColor: _difficultyForeground(
+                      colorScheme,
+                      module.difficulty,
+                    ),
+                  ),
+                  _InfoBadge(
+                    icon: Icons.schedule_rounded,
+                    label: '${module.minutes} min read',
+                    backgroundColor: colorScheme.secondaryContainer,
+                    foregroundColor: colorScheme.onSecondaryContainer,
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
               Row(
                 children: [
-                  Icon(
-                    Icons.menu_book_outlined,
-                    size: 16,
-                    color: colorScheme.onSurfaceVariant,
+                  Text(
+                    isComplete
+                        ? 'Completed'
+                        : isStarted
+                        ? '${(progress * 100).round()}% complete'
+                        : 'Not started',
+                    style: textTheme.labelMedium?.copyWith(
+                      color: isComplete
+                          ? colorScheme.secondary
+                          : colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                  const SizedBox(width: 4),
-                  Text('${module.lessons} lessons', style: textTheme.bodySmall),
-                  const SizedBox(width: AppSpacing.md),
-                  Icon(
-                    Icons.schedule,
-                    size: 16,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 4),
-                  Text('${module.minutes} min', style: textTheme.bodySmall),
                   const Spacer(),
                   if (isComplete)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.check_circle,
-                          size: 16,
-                          color: colorScheme.secondary,
-                        ),
-                        const SizedBox(width: 4),
-                        Text('Completed', style: textTheme.labelSmall),
-                      ],
-                    )
-                  else if (!isStarted)
-                    Text(
-                      'Start',
-                      style: textTheme.labelSmall?.copyWith(
-                        color: colorScheme.primary,
-                      ),
+                    Icon(
+                      Icons.check_circle,
+                      size: 18,
+                      color: colorScheme.secondary,
                     ),
                 ],
               ),
-              if (isStarted && !isComplete) ...[
-                const SizedBox(height: AppSpacing.sm),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadii.pill),
-                  child: LinearProgressIndicator(value: progress, minHeight: 6),
+              const SizedBox(height: AppSpacing.xs),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadii.pill),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 6,
+                  color: isComplete
+                      ? colorScheme.secondary
+                      : colorScheme.primary,
                 ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  '${(progress * 100).round()}% complete',
-                  style: textTheme.labelSmall,
-                ),
-              ],
+              ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Color _difficultyBackground(ColorScheme colorScheme, String difficulty) {
+    switch (difficulty) {
+      case 'Beginner':
+        return colorScheme.secondaryContainer;
+      case 'Intermediate':
+        return colorScheme.tertiaryContainer;
+      case 'Advanced':
+        return colorScheme.errorContainer;
+      default:
+        return colorScheme.surfaceContainerHighest;
+    }
+  }
+
+  Color _difficultyForeground(ColorScheme colorScheme, String difficulty) {
+    switch (difficulty) {
+      case 'Beginner':
+        return colorScheme.onSecondaryContainer;
+      case 'Intermediate':
+        return colorScheme.onTertiaryContainer;
+      case 'Advanced':
+        return colorScheme.onErrorContainer;
+      default:
+        return colorScheme.onSurfaceVariant;
+    }
+  }
+}
+
+class _InfoBadge extends StatelessWidget {
+  const _InfoBadge({
+    required this.icon,
+    required this.label,
+    required this.backgroundColor,
+    required this.foregroundColor,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color backgroundColor;
+  final Color foregroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(AppRadii.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: foregroundColor),
+          const SizedBox(width: AppSpacing.xs),
+          Text(
+            label,
+            style: textTheme.labelSmall?.copyWith(
+              color: foregroundColor,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -72,8 +72,10 @@ void main() {
     expect(_navLabel('Practice'), findsOneWidget);
     expect(_navLabel('Guidance'), findsOneWidget);
     expect(_navLabel('Journal'), findsOneWidget);
-    expect(find.text('Explore modules'), findsOneWidget);
-    expect(find.text('Contracts: The Basics'), findsOneWidget);
+    expect(find.text('Explore topics'), findsOneWidget);
+    expect(find.text('Public Procurement & Tenders'), findsOneWidget);
+    expect(find.text('Intermediate'), findsWidgets);
+    expect(find.text('12 min read'), findsOneWidget);
   });
 
   testWidgets('tab state is preserved while switching between tabs', (
@@ -82,10 +84,10 @@ void main() {
     await _openShell(tester);
 
     final searchField = find.byKey(const ValueKey('learn-search-field'));
-    await tester.enterText(searchField, 'lease');
+    await tester.enterText(searchField, 'privacy');
     await tester.pumpAndSettle();
-    expect(find.text('Tenant Rights & Leases'), findsOneWidget);
-    expect(find.text('Contracts: The Basics'), findsNothing);
+    expect(find.text('Data & Privacy Clauses'), findsOneWidget);
+    expect(find.text('Public Procurement & Tenders'), findsNothing);
 
     await tester.tap(_navLabel('Practice'));
     await tester.pumpAndSettle();
@@ -125,8 +127,8 @@ void main() {
     await tester.tap(_navLabel('Learn'));
     await tester.pumpAndSettle();
     expect(searchField, findsOneWidget);
-    expect(tester.widget<TextField>(searchField).controller?.text, 'lease');
-    expect(find.text('Tenant Rights & Leases'), findsOneWidget);
+    expect(tester.widget<TextField>(searchField).controller?.text, 'privacy');
+    expect(find.text('Data & Privacy Clauses'), findsOneWidget);
   });
 
   test('light and dark themes use the Clausewise brand palette', () {
