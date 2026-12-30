@@ -61,14 +61,14 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Reports')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addSampleReport,
-        backgroundColor: AppColors.forestGreen,
-        foregroundColor: AppColors.pureWhite,
         icon: const Icon(Icons.add_comment_outlined),
         label: const Text('Add Report'),
       ),
@@ -85,11 +85,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
             child: ListTile(
               leading: CircleAvatar(
                 backgroundColor: isGood
-                    ? AppColors.sageMint
-                    : AppColors.warmAmber.withValues(alpha: 0.2),
+                    ? colorScheme.secondaryContainer
+                    : colorScheme.tertiaryContainer,
                 child: Icon(
-                  isGood ? Icons.check_circle_outline : Icons.warning_amber_rounded,
-                  color: isGood ? AppColors.forestGreen : AppColors.warmAmber,
+                  isGood
+                      ? Icons.check_circle_outline
+                      : Icons.warning_amber_rounded,
+                  color: isGood
+                      ? colorScheme.onSecondaryContainer
+                      : colorScheme.onTertiaryContainer,
                 ),
               ),
               title: Text(report.parkName, style: textTheme.titleSmall),
@@ -101,7 +105,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
               trailing: Text(
                 report.status,
                 style: textTheme.labelSmall?.copyWith(
-                  color: isGood ? AppColors.forestGreen : AppColors.warmAmber,
+                  color: isGood ? colorScheme.secondary : colorScheme.tertiary,
                   fontWeight: FontWeight.w700,
                 ),
               ),

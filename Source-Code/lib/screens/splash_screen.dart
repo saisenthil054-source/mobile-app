@@ -34,10 +34,12 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
 
     return Scaffold(
-      backgroundColor: AppColors.warmCream,
+      backgroundColor: colorScheme.surface,
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xl),
@@ -55,12 +57,12 @@ class _SplashScreenState extends State<SplashScreen> {
                     width: 120,
                     height: 120,
                     decoration: BoxDecoration(
-                      color: AppColors.forestGreen,
+                      color: colorScheme.primary,
                       borderRadius: BorderRadius.circular(AppRadii.lg),
                     ),
-                    child: const Icon(
-                      Icons.pets,
-                      color: AppColors.pureWhite,
+                    child: Icon(
+                      Icons.balance,
+                      color: colorScheme.onPrimary,
                       size: 64,
                     ),
                   ),
@@ -68,16 +70,17 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
               const SizedBox(height: AppSpacing.lg),
               Text(
-                'DogParksNear',
+                AppBrand.name,
                 style: textTheme.headlineSmall?.copyWith(
-                  color: AppColors.forestGreen,
+                  color: colorScheme.primary,
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Find happy green spaces for your pup',
+                AppBrand.tagline,
+                textAlign: TextAlign.center,
                 style: textTheme.bodySmall?.copyWith(
-                  color: AppColors.mutedMoss,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
             ],

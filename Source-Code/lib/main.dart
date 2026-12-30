@@ -4,18 +4,23 @@ import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
 void main() {
-  runApp(const DogParksNearApp());
+  runApp(const ClausewiseApp());
 }
 
-class DogParksNearApp extends StatelessWidget {
-  const DogParksNearApp({super.key});
+class ClausewiseApp extends StatelessWidget {
+  const ClausewiseApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'DogParksNear',
+      title: 'Clausewise',
+      debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.system,
       home: const SplashScreen(),
     );
   }
 }
+
+typedef DogParksNearApp = ClausewiseApp;

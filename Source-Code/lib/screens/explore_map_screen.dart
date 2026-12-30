@@ -48,13 +48,13 @@ class _MapPlace {
   Color get color {
     switch (category) {
       case _PlaceCategory.park:
-        return AppColors.forestGreen;
+        return AppColors.deepNavy;
       case _PlaceCategory.cafe:
-        return AppColors.warmAmber;
+        return AppColors.civicGold;
       case _PlaceCategory.trail:
-        return AppColors.leafGreen;
+        return AppColors.mutedTeal;
       case _PlaceCategory.all:
-        return AppColors.forestGreen;
+        return AppColors.deepNavy;
     }
   }
 
@@ -216,7 +216,9 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
     final allPlaces = _buildPlaces();
     final visiblePlaces = _selectedCategory == _PlaceCategory.all
         ? allPlaces
@@ -239,7 +241,8 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
               _permissionState == _LocationPermissionState.permanentlyDenied)
             _PermissionBanner(
               permanentlyDenied:
-                  _permissionState == _LocationPermissionState.permanentlyDenied,
+                  _permissionState ==
+                  _LocationPermissionState.permanentlyDenied,
               onRetry: _handleLocateMe,
             ),
           SingleChildScrollView(
@@ -299,12 +302,12 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                       return Container(
                         width: w,
                         height: h,
-                        color: const Color(0xFFEAF2E7),
+                        color: colorScheme.surfaceContainerHigh,
                         child: Stack(
                           children: [
                             CustomPaint(
                               size: Size(w, h),
-                              painter: _ParkMapGridPainter(),
+                              painter: _ParkMapGridPainter(colorScheme),
                             ),
                             if (_permissionState ==
                                 _LocationPermissionState.granted)
@@ -315,10 +318,10 @@ class _ExploreMapScreenState extends State<ExploreMapScreen> {
                                   width: 20,
                                   height: 20,
                                   decoration: BoxDecoration(
-                                    color: Colors.blue,
+                                    color: colorScheme.primary,
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: AppColors.pureWhite,
+                                      color: colorScheme.surfaceContainerLowest,
                                       width: 3,
                                     ),
                                   ),
@@ -375,31 +378,31 @@ class _PermissionBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
         vertical: AppSpacing.sm,
       ),
-      color: AppColors.warmAmber.withValues(alpha: 0.16),
+      color: colorScheme.tertiaryContainer,
       child: Row(
         children: [
-          const Icon(Icons.location_off_outlined, color: AppColors.earthBark),
+          Icon(
+            Icons.location_off_outlined,
+            color: colorScheme.onTertiaryContainer,
+          ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               permanentlyDenied
                   ? 'Location permission is disabled. Enable it in settings to see your position.'
                   : 'Location permission denied. Tap Retry to allow location access.',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.earthBark,
-                  ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colorScheme.onTertiaryContainer),
             ),
           ),
-          TextButton(
-            onPressed: onRetry,
-            child: const Text('Retry'),
-          ),
+          TextButton(onPressed: onRetry, child: const Text('Retry')),
         ],
       ),
     );
@@ -419,6 +422,7 @@ class _MapMarker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final size = isSelected ? 46.0 : 38.0;
     return GestureDetector(
       onTap: onTap,
@@ -430,7 +434,7 @@ class _MapMarker extends StatelessWidget {
           color: place.color,
           shape: BoxShape.circle,
           border: Border.all(
-            color: AppColors.pureWhite,
+            color: colorScheme.surfaceContainerLowest,
             width: isSelected ? 3 : 2,
           ),
           boxShadow: [
@@ -466,6 +470,7 @@ class _SelectedPlaceSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Card(
       margin: EdgeInsets.zero,
       elevation: 4,
@@ -502,16 +507,23 @@ class _SelectedPlaceSheet extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
-                    color: AppColors.sageMint,
+                    color: colorScheme.secondaryContainer,
                     borderRadius: BorderRadius.circular(AppRadii.pill),
                   ),
-                  child: Text(place.categoryLabel, style: textTheme.labelSmall),
+                  child: Text(
+                    place.categoryLabel,
+                    style: textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onSecondaryContainer,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                const Icon(Icons.star, size: 15, color: AppColors.warmAmber),
+                Icon(Icons.star, size: 15, color: colorScheme.tertiary),
                 const SizedBox(width: 2),
                 Text('${place.rating}', style: textTheme.bodySmall),
                 const SizedBox(width: AppSpacing.sm),
@@ -538,19 +550,23 @@ class _SelectedPlaceSheet extends StatelessWidget {
 }
 
 class _ParkMapGridPainter extends CustomPainter {
+  const _ParkMapGridPainter(this.colorScheme);
+
+  final ColorScheme colorScheme;
+
   @override
   void paint(Canvas canvas, Size size) {
     final roadPaint = Paint()
-      ..color = AppColors.pureWhite
+      ..color = colorScheme.surfaceContainerLowest
       ..strokeWidth = 8
       ..style = PaintingStyle.stroke;
 
     final minorGridPaint = Paint()
-      ..color = const Color(0xFFDCE7D8)
+      ..color = colorScheme.outlineVariant
       ..strokeWidth = 1;
 
     final parkBlobPaint = Paint()
-      ..color = const Color(0xFFD2E5CB)
+      ..color = colorScheme.secondaryContainer
       ..style = PaintingStyle.fill;
 
     canvas.drawCircle(
@@ -590,5 +606,6 @@ class _ParkMapGridPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _ParkMapGridPainter oldDelegate) =>
+      oldDelegate.colorScheme != colorScheme;
 }

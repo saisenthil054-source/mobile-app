@@ -57,13 +57,18 @@ class _ParkDetailScreenState extends State<ParkDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final textTheme = theme.textTheme;
     final park = widget.park;
 
     const photoSlides = [
-      (icon: Icons.park, label: 'Main Play Lawn', color: AppColors.forestGreen),
-      (icon: Icons.fence, label: 'Fenced Dog Area', color: AppColors.leafGreen),
-      (icon: Icons.water_drop, label: 'Water & Shade Zone', color: Color(0xFF3A7D5C)),
+      (icon: Icons.park, label: 'Main Play Lawn', color: AppColors.deepNavy),
+      (icon: Icons.fence, label: 'Fenced Dog Area', color: AppColors.mutedTeal),
+      (
+        icon: Icons.water_drop,
+        label: 'Water & Shade Zone',
+        color: Color(0xFF3A7D5C),
+      ),
     ];
 
     return Scaffold(
@@ -74,7 +79,7 @@ class _ParkDetailScreenState extends State<ParkDetailScreen> {
             onPressed: _handleToggleFavorite,
             icon: Icon(
               _isFavorite ? Icons.favorite : Icons.favorite_border,
-              color: _isFavorite ? Colors.red : null,
+              color: _isFavorite ? Theme.of(context).colorScheme.error : null,
             ),
             tooltip: _isFavorite ? 'Remove favorite' : 'Save favorite',
           ),
@@ -142,8 +147,8 @@ class _ParkDetailScreenState extends State<ParkDetailScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
                 decoration: BoxDecoration(
                   color: _photoIndex == index
-                      ? AppColors.forestGreen
-                      : AppColors.softStone,
+                      ? colorScheme.primary
+                      : colorScheme.outlineVariant,
                   borderRadius: BorderRadius.circular(AppRadii.pill),
                 ),
               ),
@@ -167,16 +172,16 @@ class _ParkDetailScreenState extends State<ParkDetailScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: park.isOpenNow
-                            ? AppColors.sageMint
-                            : theme.colorScheme.error.withValues(alpha: 0.12),
+                            ? colorScheme.secondaryContainer
+                            : colorScheme.errorContainer,
                         borderRadius: BorderRadius.circular(AppRadii.pill),
                       ),
                       child: Text(
                         park.isOpenNow ? 'Open now' : 'Closed',
                         style: textTheme.labelSmall?.copyWith(
                           color: park.isOpenNow
-                              ? AppColors.forestGreen
-                              : theme.colorScheme.error,
+                              ? colorScheme.onSecondaryContainer
+                              : colorScheme.onErrorContainer,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -186,7 +191,7 @@ class _ParkDetailScreenState extends State<ParkDetailScreen> {
                 const SizedBox(height: AppSpacing.xs),
                 Row(
                   children: [
-                    const Icon(Icons.star, color: AppColors.warmAmber, size: 18),
+                    Icon(Icons.star, color: colorScheme.tertiary, size: 18),
                     const SizedBox(width: 4),
                     Text(
                       '${park.rating} (${park.reviewCount} reviews)',
@@ -240,14 +245,13 @@ class _ParkDetailScreenState extends State<ParkDetailScreen> {
                         leading: Icon(
                           Icons.fence,
                           color: park.fencingStatus == FencingStatus.fenced
-                              ? AppColors.forestGreen
-                              : park.fencingStatus == FencingStatus.partiallyFenced
-                                  ? AppColors.warmAmber
-                                  : AppColors.mutedMoss,
+                              ? colorScheme.secondary
+                              : park.fencingStatus ==
+                                    FencingStatus.partiallyFenced
+                              ? colorScheme.tertiary
+                              : colorScheme.onSurfaceVariant,
                         ),
-                        title: Text(
-                          'Fenced Area: ${park.fencingStatus.label}',
-                        ),
+                        title: Text('Fenced Area: ${park.fencingStatus.label}'),
                         subtitle: Text(
                           park.fencingStatus == FencingStatus.fenced &&
                                   park.hasSmallDogArea
@@ -259,13 +263,14 @@ class _ParkDetailScreenState extends State<ParkDetailScreen> {
                       ListTile(
                         leading: Icon(
                           Icons.water_drop_outlined,
-                          color: park.waterAccessStatus ==
+                          color:
+                              park.waterAccessStatus ==
                                   WaterAccessStatus.available
-                              ? AppColors.forestGreen
+                              ? colorScheme.secondary
                               : park.waterAccessStatus ==
-                                      WaterAccessStatus.limited
-                                  ? AppColors.warmAmber
-                                  : AppColors.mutedMoss,
+                                    WaterAccessStatus.limited
+                              ? colorScheme.tertiary
+                              : colorScheme.onSurfaceVariant,
                         ),
                         title: Text(
                           'Water Access: ${park.waterAccessStatus.label}',
@@ -287,13 +292,21 @@ class _ParkDetailScreenState extends State<ParkDetailScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _RuleRow(text: 'Keep dogs leashed outside fenced play zones.'),
+                        _RuleRow(
+                          text: 'Keep dogs leashed outside fenced play zones.',
+                        ),
                         SizedBox(height: 6),
-                        _RuleRow(text: 'Clean up after your dog using waste bins.'),
+                        _RuleRow(
+                          text: 'Clean up after your dog using waste bins.',
+                        ),
                         SizedBox(height: 6),
-                        _RuleRow(text: 'Dogs must be vaccinated and supervised at all times.'),
+                        _RuleRow(
+                          text: 'Dogs must be vaccinated and supervised at all times.',
+                        ),
                         SizedBox(height: 6),
-                        _RuleRow(text: 'Use the small-dog area for smaller breeds when available.'),
+                        _RuleRow(
+                          text: 'Use the small-dog area for smaller breeds when available.',
+                        ),
                       ],
                     ),
                   ),
@@ -317,10 +330,10 @@ class _RuleRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(
+        Icon(
           Icons.check_circle_outline,
           size: 18,
-          color: AppColors.forestGreen,
+          color: Theme.of(context).colorScheme.primary,
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(

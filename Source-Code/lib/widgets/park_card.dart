@@ -59,7 +59,9 @@ class ParkCard extends StatelessWidget {
                     onPressed: onToggleFavorite,
                     icon: Icon(
                       isFavorite ? Icons.favorite : Icons.favorite_border,
-                      color: isFavorite ? Colors.red : colorScheme.onSurfaceVariant,
+                      color: isFavorite
+                          ? colorScheme.error
+                          : colorScheme.onSurfaceVariant,
                     ),
                     tooltip: isFavorite ? 'Remove favorite' : 'Save favorite',
                   ),
@@ -68,7 +70,7 @@ class ParkCard extends StatelessWidget {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  const Icon(Icons.star, size: 16, color: Colors.amber),
+                  Icon(Icons.star, size: 16, color: colorScheme.tertiary),
                   const SizedBox(width: 4),
                   Text('${park.rating} (${park.reviewCount})'),
                   const SizedBox(width: 12),
@@ -79,7 +81,9 @@ class ParkCard extends StatelessWidget {
                   Text(
                     park.isOpenNow ? 'Open now' : 'Closed',
                     style: theme.textTheme.labelMedium?.copyWith(
-                      color: park.isOpenNow ? Colors.green.shade700 : colorScheme.error,
+                      color: park.isOpenNow
+                          ? colorScheme.secondary
+                          : colorScheme.error,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

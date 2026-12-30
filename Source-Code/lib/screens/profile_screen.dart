@@ -4,10 +4,7 @@ import '../services/park_service.dart';
 import '../theme/app_theme.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({
-    super.key,
-    required this.parkService,
-  });
+  const ProfileScreen({super.key, required this.parkService});
 
   final ParkService parkService;
 
@@ -20,7 +17,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
     final savedCount = widget.parkService.getFavoriteParks().length;
 
     return Scaffold(
@@ -34,10 +33,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
               padding: const EdgeInsets.all(AppSpacing.md),
               child: Row(
                 children: [
-                  const CircleAvatar(
+                  CircleAvatar(
                     radius: 28,
-                    backgroundColor: AppColors.forestGreen,
-                    child: Icon(Icons.pets, color: AppColors.pureWhite, size: 28),
+                    backgroundColor: colorScheme.primary,
+                    child: Icon(
+                      Icons.balance,
+                      color: colorScheme.onPrimary,
+                      size: 28,
+                    ),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
@@ -73,7 +76,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const Divider(height: 1),
                 const ListTile(
                   leading: Icon(Icons.info_outline),
-                  title: Text('About DogParksNear'),
+                  title: Text('About Clausewise'),
                   subtitle: Text('Version 1.0.0'),
                 ),
               ],

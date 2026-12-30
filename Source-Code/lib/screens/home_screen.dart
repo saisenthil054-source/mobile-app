@@ -80,10 +80,6 @@ class _HomeScreenState extends State<HomeScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.pureWhite,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.lg)),
-      ),
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (context, setModalState) {
@@ -141,7 +137,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         FilterChip(
                           label: const Text('Trails'),
                           selected: showTrails,
-                          onSelected: (v) => setModalState(() => showTrails = v),
+                          onSelected: (v) =>
+                              setModalState(() => showTrails = v),
                         ),
                       ],
                     ),
@@ -284,6 +281,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final query = _searchController.text;
     final hasQuery = query.trim().isNotEmpty;
     final parks = _showParks
@@ -348,7 +346,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 controller: _searchController,
                                 onChanged: (_) => setState(() {}),
                                 decoration: InputDecoration(
-                                  hintText: 'Search dog parks, cafes, or trails',
+                                  hintText:
+                                      'Search dog parks, cafes, or trails',
                                   prefixIcon: const Icon(Icons.search),
                                   suffixIcon: _searchController.text.isEmpty
                                       ? null
@@ -401,7 +400,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             '$totalResults result${totalResults == 1 ? '' : 's'} for "${query.trim()}"',
                             style: theme.textTheme.bodySmall?.copyWith(
                               fontWeight: FontWeight.w600,
-                              color: AppColors.forestGreen,
+                              color: colorScheme.primary,
                             ),
                           ),
                         ),
@@ -412,10 +411,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           padding: const EdgeInsets.all(AppSpacing.xl),
                           child: Column(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.search_off,
                                 size: 48,
-                                color: AppColors.mutedMoss,
+                                color: colorScheme.onSurfaceVariant,
                               ),
                               const SizedBox(height: AppSpacing.sm),
                               Text(
@@ -467,19 +466,22 @@ class _HomeScreenState extends State<HomeScreen> {
                             FilterChip(
                               label: const Text('Open Now'),
                               selected: _openNowOnly,
-                              onSelected: (v) => setState(() => _openNowOnly = v),
+                              onSelected: (v) =>
+                                  setState(() => _openNowOnly = v),
                             ),
                             const SizedBox(width: AppSpacing.sm),
                             FilterChip(
                               label: const Text('Fenced'),
                               selected: _fencedOnly,
-                              onSelected: (v) => setState(() => _fencedOnly = v),
+                              onSelected: (v) =>
+                                  setState(() => _fencedOnly = v),
                             ),
                             const SizedBox(width: AppSpacing.sm),
                             FilterChip(
                               label: const Text('Small Dogs'),
                               selected: _smallDogOnly,
-                              onSelected: (v) => setState(() => _smallDogOnly = v),
+                              onSelected: (v) =>
+                                  setState(() => _smallDogOnly = v),
                             ),
                             const SizedBox(width: AppSpacing.sm),
                             FilterChip(
@@ -510,22 +512,19 @@ class _HomeScreenState extends State<HomeScreen> {
                       )
                     else
                       SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) {
-                            final park = parks[index];
-                            return ParkCard(
-                              park: park,
-                              isFavorite: widget.parkService.isFavorite(park.id),
-                              onTap: () => _openParkDetail(park),
-                              onToggleFavorite: () {
-                                widget.parkService.toggleFavorite(park.id);
-                                widget.onFavoritesChanged();
-                                setState(() {});
-                              },
-                            );
-                          },
-                          childCount: parks.length,
-                        ),
+                        delegate: SliverChildBuilderDelegate((context, index) {
+                          final park = parks[index];
+                          return ParkCard(
+                            park: park,
+                            isFavorite: widget.parkService.isFavorite(park.id),
+                            onTap: () => _openParkDetail(park),
+                            onToggleFavorite: () {
+                              widget.parkService.toggleFavorite(park.id);
+                              widget.onFavoritesChanged();
+                              setState(() {});
+                            },
+                          );
+                        }, childCount: parks.length),
                       ),
                     SliverToBoxAdapter(
                       child: Padding(
@@ -601,10 +600,11 @@ class _BrandHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.forestGreen,
+        color: colorScheme.primary,
         borderRadius: BorderRadius.circular(AppRadii.md),
       ),
       child: Row(
@@ -613,14 +613,10 @@ class _BrandHeader extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: AppColors.pureWhite.withValues(alpha: 0.16),
+              color: colorScheme.onPrimary.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(AppRadii.sm),
             ),
-            child: const Icon(
-              Icons.pets,
-              color: AppColors.pureWhite,
-              size: 28,
-            ),
+            child: Icon(Icons.balance, color: colorScheme.onPrimary, size: 28),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -628,16 +624,16 @@ class _BrandHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'DogParksNear',
+                  AppBrand.name,
                   style: textTheme.titleLarge?.copyWith(
-                    color: AppColors.pureWhite,
+                    color: colorScheme.onPrimary,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Find parks, cafes & trails for your pup',
+                  AppBrand.tagline,
                   style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.sageMint,
+                    color: colorScheme.onPrimary.withValues(alpha: 0.86),
                   ),
                 ),
               ],
@@ -715,8 +711,9 @@ class _QuickNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Material(
-      color: AppColors.pureWhite,
+      color: colorScheme.surfaceContainerLowest,
       borderRadius: BorderRadius.circular(AppRadii.md),
       child: InkWell(
         onTap: onTap,
@@ -725,18 +722,17 @@ class _QuickNavItem extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadii.md),
-            border: Border.all(color: AppColors.softStone),
+            border: Border.all(color: colorScheme.outlineVariant),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: AppColors.forestGreen, size: 22),
+              Icon(icon, color: colorScheme.primary, size: 22),
               const SizedBox(height: 4),
               Text(
                 label,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                style: Theme.of(context).textTheme.labelSmall
+                    ?.copyWith(fontWeight: FontWeight.w600),
               ),
             ],
           ),
@@ -747,10 +743,7 @@ class _QuickNavItem extends StatelessWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({
-    required this.title,
-    required this.subtitle,
-  });
+  const _SectionHeader({required this.title, required this.subtitle});
 
   final String title;
   final String subtitle;
@@ -776,14 +769,16 @@ class _CafeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
     return Container(
       width: 220,
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.pureWhite,
+        color: colorScheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(AppRadii.md),
-        border: Border.all(color: AppColors.softStone),
+        border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -791,11 +786,7 @@ class _CafeCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.local_cafe,
-                color: AppColors.forestGreen,
-                size: 18,
-              ),
+              Icon(Icons.local_cafe, color: colorScheme.primary, size: 18),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -809,7 +800,7 @@ class _CafeCard extends StatelessWidget {
           ),
           Row(
             children: [
-              const Icon(Icons.star, size: 15, color: AppColors.warmAmber),
+              Icon(Icons.star, size: 15, color: colorScheme.tertiary),
               const SizedBox(width: 4),
               Text('${cafe.rating}', style: textTheme.bodySmall),
               const SizedBox(width: 10),
@@ -843,30 +834,29 @@ class _TrailTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final textTheme = theme.textTheme;
     return Card(
       child: ListTile(
         leading: Container(
           width: 42,
           height: 42,
           decoration: BoxDecoration(
-            color: AppColors.sageMint,
+            color: colorScheme.secondaryContainer,
             borderRadius: BorderRadius.circular(AppRadii.sm),
           ),
-          child: const Icon(
-            Icons.terrain,
-            color: AppColors.forestGreen,
-          ),
+          child: Icon(Icons.terrain, color: colorScheme.onSecondaryContainer),
         ),
         title: Text(trail.name, style: textTheme.titleSmall),
         subtitle: Text(
-          '${trail.lengthKm.toStringAsFixed(1)} km • ${trail.difficulty} • ${trail.isOffLeash ? 'Off-leash' : 'Leashed'} • ${trail.waterFacility}',
+          '${trail.lengthKm.toStringAsFixed(1)} km · ${trail.difficulty} · ${trail.isOffLeash ? 'Off-leash' : 'Leashed'} · ${trail.waterFacility}',
           style: textTheme.bodySmall,
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.star, size: 16, color: AppColors.warmAmber),
+            Icon(Icons.star, size: 16, color: colorScheme.tertiary),
             const SizedBox(width: 2),
             Text('${trail.rating}', style: textTheme.labelMedium),
           ],
