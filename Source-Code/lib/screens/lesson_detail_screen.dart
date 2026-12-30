@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/glossary_terms.dart';
 import '../data/lesson_content.dart';
 import '../models/clausewise_models.dart';
 import '../services/local_storage_service.dart';
 import '../theme/app_theme.dart';
+import 'glossary_screen.dart';
 
 class LessonDetailScreen extends StatefulWidget {
   const LessonDetailScreen({super.key, required this.topicId});
@@ -31,6 +33,13 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
     final learned = await storage.isLessonCompleted(widget.topicId);
     if (!mounted) return;
     setState(() => _isLearned = learned);
+  }
+
+  void _openGlossaryTerm(LessonTerm term) {
+    final glossaryTerm =
+        findGlossaryTerm(term.term) ??
+        GlossaryTerm(term: term.term, definition: term.meaning);
+    showGlossaryTermSheet(context, glossaryTerm);
   }
 
   Future<void> _markAsLearned() async {
@@ -108,7 +117,10 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
             icon: Icons.key_outlined,
             title: 'Key Terms to Spot',
             accentColor: colorScheme.secondary,
-            child: _KeyTermsList(terms: content.keyTerms),
+            child: _KeyTermsList(
+              terms: content.keyTerms,
+              onTermTap: _openGlossaryTerm,
+            ),
           ),
           const _LessonDisclaimer(),
         ],
@@ -362,9 +374,10 @@ class _BulletList extends StatelessWidget {
 }
 
 class _KeyTermsList extends StatelessWidget {
-  const _KeyTermsList({required this.terms});
+  const _KeyTermsList({required this.terms, required this.onTermTap});
 
   final List<LessonTerm> terms;
+  final ValueChanged<LessonTerm> onTermTap;
 
   @override
   Widget build(BuildContext context) {
@@ -391,22 +404,22 @@ class _KeyTermsList extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
+                  ActionChip(
+                    key: ValueKey('lesson-term-chip-${terms[index].term}'),
+                    onPressed: () => onTermTap(terms[index]),
+                    avatar: Icon(
+                      Icons.touch_app_outlined,
+                      size: 16,
+                      color: colorScheme.onSecondaryContainer,
                     ),
-                    decoration: BoxDecoration(
-                      color: colorScheme.secondaryContainer,
-                      borderRadius: BorderRadius.circular(AppRadii.pill),
+                    label: Text(terms[index].term),
+                    labelStyle: textTheme.labelMedium?.copyWith(
+                      color: colorScheme.onSecondaryContainer,
+                      fontWeight: FontWeight.w800,
                     ),
-                    child: Text(
-                      terms[index].term,
-                      style: textTheme.labelMedium?.copyWith(
-                        color: colorScheme.onSecondaryContainer,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+                    backgroundColor: colorScheme.secondaryContainer,
+                    side: BorderSide.none,
+                    visualDensity: VisualDensity.compact,
                   ),
                   const SizedBox(height: AppSpacing.xs + 2),
                   Text(

@@ -159,6 +159,25 @@ void main() {
     );
   });
 
+  testWidgets('Learn tab opens the searchable public contract glossary', (
+    WidgetTester tester,
+  ) async {
+    await _openShell(tester);
+
+    final glossaryButton = find.byKey(const ValueKey('learn-glossary-button'));
+    await tester.ensureVisible(glossaryButton);
+    await tester.tap(glossaryButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Public Contract Glossary'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('glossary-search-field')),
+      'force majeure',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Force Majeure'), findsOneWidget);
+  });
+
   test('light and dark themes use the Clausewise brand palette', () {
     final light = AppTheme.lightTheme;
     final dark = AppTheme.darkTheme;

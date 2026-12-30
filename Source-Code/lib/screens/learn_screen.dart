@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/local_storage_service.dart';
 import '../theme/app_theme.dart';
+import 'glossary_screen.dart';
 import 'lesson_detail_screen.dart';
 
 class _LearnModule {
@@ -161,6 +162,11 @@ class _LearnScreenState extends State<LearnScreen>
     await _restoreProgress();
   }
 
+  void _openGlossary() {
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const GlossaryScreen()));
+  }
+
   @override
   void dispose() {
     _searchController.dispose();
@@ -209,6 +215,12 @@ class _LearnScreenState extends State<LearnScreen>
       appBar: AppBar(
         title: const Text('Learn'),
         actions: [
+          TextButton.icon(
+            key: const ValueKey('learn-glossary-button'),
+            onPressed: _openGlossary,
+            icon: const Icon(Icons.menu_book_outlined, size: 18),
+            label: const Text('Glossary'),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: AppSpacing.sm),
             child: Center(

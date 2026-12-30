@@ -72,6 +72,10 @@ const _lessons = <String, LessonContent>{
         'Standstill period',
         'A short pause after award, where rules provide one, before the contract is signed.',
       ),
+      LessonTerm(
+        'Subcontracting',
+        'Passing part of the contract work to another organisation, usually with permission and while remaining responsible to the client.',
+      ),
     ],
   ),
   'municipal-service-agreements': LessonContent(
@@ -112,6 +116,10 @@ const _lessons = <String, LessonContent>{
       LessonTerm(
         'Exit plan',
         'Arrangements for handing over or winding down services at contract end.',
+      ),
+      LessonTerm(
+        'Audit rights',
+        'A right to inspect records and practices to check compliance with the agreement.',
       ),
     ],
   ),
@@ -221,6 +229,14 @@ const _lessons = <String, LessonContent>{
       '"Ending the contract erases past obligations." Accrued payments, confidentiality, and liability terms may survive.',
     ],
     keyTerms: [
+      LessonTerm(
+        'Force majeure',
+        'An unexpected event beyond a party\'s control that may excuse performance when it makes performance impossible.',
+      ),
+      LessonTerm(
+        'Termination for convenience',
+        'Ending the contract without fault, usually on agreed notice and with payment for work already done.',
+      ),
       LessonTerm(
         'Termination for cause',
         'Ending the contract because the other party committed a material breach.',
